@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sales Navigator Batch URL Expander</title>
+    <style>
+      :root {
+        --bg: #f3f2ef;
+        --card: #fff;
+        --text: #191919;
+        --muted: #666;
+        --line: #d9d9d9;
+        --blue: #0a66c2;
+        --blue-dark: #004182;
+        --green: #057642;
+        --red: #b24020;
+        --amber: #8a6200;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        --radius: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar {
+        max-width: 1240px;
+        margin: auto;
+        padding: 17px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: var(--blue);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 20px;
+      }
+      .brand h1 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .brand p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 2px 0 0;
+      }
+      main {
+        max-width: 1240px;
+        margin: 22px auto;
+        padding: 0 22px 42px;
+        display: grid;
+        grid-template-columns: 430px 1fr;
+        gap: 20px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .panel {
+        padding: 19px;
+      }
+      .panel h2 {
+        font-size: 18px;
+        margin: 0 0 5px;
+      }
+      .help {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 15px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 7px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 164px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 12px;
+        font:
+          12px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        color: var(--text);
+        background: #fff;
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .primary {
+        background: var(--blue);
+        color: #fff;
+      }
+      .primary:hover {
+        background: var(--blue-dark);
+      }
+      .secondary {
+        background: #fff;
+        color: var(--blue);
+        border: 1px solid var(--blue);
+      }
+      .ghost {
+        background: #f6f6f6;
+        color: #333;
+        border: 1px solid var(--line);
+      }
+      .danger {
+        background: #fff;
+        color: var(--red);
+        border: 1px solid var(--red);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .section {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        margin-top: 16px;
+      }
+      .section:first-child {
+        border: 0;
+        padding-top: 0;
+        margin-top: 0;
+      }
+      .status {
+        min-height: 21px;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .status.ok {
+        color: var(--green);
+      }
+      .status.error {
+        color: var(--red);
+      }
+      .status.warn {
+        color: var(--amber);
+      }
+      .summary-card {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 13px;
+        background: #fafafa;
+      }
+      .summary-card.empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 22px;
+      }
+      .summary-row {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px solid #ececec;
+        font-size: 13px;
+      }
+      .summary-row:last-child {
+        border-bottom: 0;
+      }
+      .summary-row strong {
+        color: #444;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: #eef3f8;
+        color: #16437e;
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .chip.replaced {
+        background: #fff0e8;
+        color: #8b3c15;
+      }
+      .notice {
+        background: #fff8e5;
+        border: 1px solid #f4d06f;
+        border-radius: 11px;
+        padding: 11px;
+        font-size: 12px;
+        color: #5f4300;
+        margin-top: 12px;
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .stat {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 12px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 22px;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .toolbar h2 {
+        margin: 0;
+      }
+      .group {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        background: #fff;
+      }
+      .group-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        background: #f8fafd;
+        border-bottom: 1px solid var(--line);
+      }
+      .group-head h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .link-row {
+        display: grid;
+        grid-template-columns: 150px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 14px;
+        border-bottom: 1px solid #eee;
+      }
+      .link-row:last-child {
+        border-bottom: 0;
+      }
+      .pill {
+        border-radius: 999px;
+        background: #eef3f8;
+        color: #16437e;
+        padding: 6px 9px;
+        font-size: 12px;
+        font-weight: 750;
+        text-align: center;
+      }
+      .urlbox {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font:
+          12px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        background: #fafafa;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 8px;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      .actions button {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+      .copied {
+        background: var(--green) !important;
+        color: #fff !important;
+        border-color: var(--green) !important;
+      }
+      .empty-results {
+        text-align: center;
+        color: var(--muted);
+        padding: 42px 20px;
+      }
+      .checkbox-list {
+        display: grid;
+        gap: 7px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .check input {
+        width: auto;
+      }
+      .check span {
+        font-size: 13px;
+      }
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 650px) {
+        .summary {
+          grid-template-columns: 1fr;
+        }
+        .link-row {
+          grid-template-columns: 1fr;
+        }
+        .summary-row {
+          grid-template-columns: 1fr;
+        }
+        .topbar {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">in</div>
+          <div>
+            <h1>Sales Navigator Batch URL Expander</h1>
+            <p>
+              Build the base search in Sales Navigator, then expand it into
+              headcount × follower links.
+            </p>
+          </div>
+        </div>
+        <button class="secondary" id="loadExample">Load example</button>
+      </div>
+    </header>
+    <main>
+      <section class="card panel">
+        <div class="section">
+          <h2>1. Paste your base search</h2>
+          <p class="help">
+            Set location, industry, revenue and any other filters directly in
+            Sales Navigator. Paste the resulting company-search URL here.
+          </p>
+          <label for="baseUrl">Sales Navigator company search URL</label>
+          <textarea
+            id="baseUrl"
+            placeholder="https://www.linkedin.com/sales/search/company?query=..."
+          ></textarea>
+          <div class="btns">
+            <button class="primary" id="analyze">Analyze URL</button
+            ><button class="ghost" id="pasteClipboard">
+              Paste from clipboard</button
+            ><button class="danger" id="clear">Clear</button>
+          </div>
+          <div id="status" class="status"></div>
+        </div>
+        <div class="section">
+          <h2>2. Detected base filters</h2>
+          <p class="help">
+            All detected filters are preserved. Existing headcount and follower
+            filters will be replaced.
+          </p>
+          <div id="filterSummary" class="summary-card empty">
+            Paste and analyze a Sales Navigator URL.
+          </div>
+        </div>
+        <div class="section">
+          <h2>3. Batch combinations</h2>
+          <p class="help">
+            All buckets are selected by default. You can disable any combination
+            group before generating.
+          </p>
+          <label>Company headcount buckets</label>
+          <div class="checkbox-list" id="headcountList"></div>
+          <label style="margin-top: 14px">Follower buckets</label>
+          <div class="checkbox-list" id="followerList"></div>
+          <div class="btns">
+            <button class="primary" id="generate" disabled>
+              Generate batch links
+            </button>
+          </div>
+          <div class="notice">
+            The tool changes only <strong>COMPANY_HEADCOUNT</strong> and
+            <strong>NUM_OF_FOLLOWERS</strong>. Everything else from the pasted
+            URL remains untouched.
+          </div>
+        </div>
+      </section>
+      <section class="card panel">
+        <div class="summary">
+          <div class="stat">
+            <strong id="totalUrls">0</strong><span>Generated URLs</span>
+          </div>
+          <div class="stat">
+            <strong id="headcountCount">8</strong><span>Headcount groups</span>
+          </div>
+          <div class="stat">
+            <strong id="followerCount">5</strong><span>Follower groups</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div>
+            <h2>Generated links</h2>
+            <div class="hint" id="resultHelp">Analyze a base URL to begin.</div>
+          </div>
+          <div class="btns" style="margin-top: 0">
+            <button class="secondary" id="copyAll" disabled>Copy all</button
+            ><button class="ghost" id="downloadCsv" disabled>
+              Download CSV
+            </button>
+          </div>
+        </div>
+        <div id="results">
+          <div class="empty-results">Your 40 batch links will appear here.</div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const headcountPresets = [
+        { id: 'B', text: '1-10' },
+        { id: 'C', text: '11-50' },
+        { id: 'D', text: '51-200' },
+        { id: 'E', text: '201-500' },
+        { id: 'F', text: '501-1000' },
+        { id: 'G', text: '1001-5000' },
+        { id: 'H', text: '5001-10,000' },
+        { id: 'I', text: '10,001+' },
+      ];
+      const followerPresets = [
+        { id: 'NFR5', text: '5001+' },
+        { id: 'NFR4', text: '1001-5000' },
+        { id: 'NFR3', text: '101-1000' },
+        { id: 'NFR2', text: '51-100' },
+        { id: 'NFR1', text: '1-50' },
+      ];
+      const state = {
+        parsed: null,
+        headcounts: [...headcountPresets],
+        followers: [...followerPresets],
+        generated: [],
+      };
+      function escapeHtml(v) {
+        return String(v).replace(
+          /[&<>'"]/g,
+          (c) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              "'": '&#39;',
+              '"': '&quot;',
+            })[c],
+        );
+      }
+      function setStatus(text, type = '') {
+        const el = $('status');
+        el.textContent = text;
+        el.className = 'status ' + type;
+      }
+      function findMatchingParen(text, openIndex) {
+        let depth = 0;
+        for (let i = openIndex; i < text.length; i++) {
+          if (text[i] === '(') depth++;
+          else if (text[i] === ')') {
+            depth--;
+            if (depth === 0) return i;
+          }
+        }
+        return -1;
+      }
+      function splitTopLevel(text) {
+        const out = [];
+        let start = 0,
+          depth = 0;
+        for (let i = 0; i < text.length; i++) {
+          if (text[i] === '(') depth++;
+          else if (text[i] === ')') depth--;
+          else if (text[i] === ',' && depth === 0) {
+            out.push(text.slice(start, i).trim());
+            start = i + 1;
+          }
+        }
+        const last = text.slice(start).trim();
+        if (last) out.push(last);
+        return out;
+      }
+      function parseSalesNavUrl(raw) {
+        let url;
+        try {
+          url = new URL(raw.trim());
+        } catch {
+          throw new Error('This is not a valid URL.');
+        }
+        if (!/(^|\.)linkedin\.com$/i.test(url.hostname))
+          throw new Error('The URL must be from linkedin.com.');
+        if (!url.pathname.includes('/sales/search/company'))
+          throw new Error('Please paste a Sales Navigator company-search URL.');
+        const query = url.searchParams.get('query');
+        if (!query)
+          throw new Error('No Sales Navigator query was found in this URL.');
+        const marker = 'filters:List(';
+        const markerAt = query.indexOf(marker);
+        if (markerAt < 0)
+          throw new Error(
+            'The URL does not contain a recognizable filters list.',
+          );
+        const openAt = markerAt + marker.length - 1;
+        const closeAt = findMatchingParen(query, openAt);
+        if (closeAt < 0)
+          throw new Error('The filters list appears incomplete.');
+        const before = query.slice(0, openAt + 1),
+          inside = query.slice(openAt + 1, closeAt),
+          after = query.slice(closeAt);
+        const clauses = splitTopLevel(inside).filter(Boolean);
+        const retained = [],
+          replaced = [];
+        for (const clause of clauses) {
+          const type = (clause.match(/type:([^,\)]+)/) || [])[1] || 'UNKNOWN';
+          if (type === 'COMPANY_HEADCOUNT' || type === 'NUM_OF_FOLLOWERS')
+            replaced.push({ type, clause });
+          else retained.push({ type, clause });
+        }
+        return { url, query, before, after, retained, replaced };
+      }
+      function extractTexts(clause) {
+        return [...clause.matchAll(/text:(.*?),selectionType:/g)].map(
+          (m) => m[1],
+        );
+      }
+      function extractRange(clause) {
+        const min = (clause.match(/min:([^,\)]+)/) || [])[1],
+          max = (clause.match(/max:([^,\)]+)/) || [])[1];
+        return min && max ? `${min}–${max} USD` : '';
+      }
+      function friendlyType(type) {
+        return (
+          {
+            INDUSTRY: 'Industry',
+            REGION: 'Headquarters location',
+            ANNUAL_REVENUE: 'Annual revenue',
+            COMPANY_HEADCOUNT: 'Company headcount',
+            NUM_OF_FOLLOWERS: 'Followers',
+          }[type] ||
+          type
+            .replaceAll('_', ' ')
+            .toLowerCase()
+            .replace(/^./, (c) => c.toUpperCase())
+        );
+      }
+      function analyze() {
+        try {
+          state.parsed = parseSalesNavUrl($('baseUrl').value);
+          state.generated = [];
+          renderSummary();
+          renderResults();
+          $('generate').disabled = false;
+          setStatus(
+            `URL analyzed successfully. ${state.parsed.retained.length} base filter${state.parsed.retained.length === 1 ? '' : 's'} will be preserved.`,
+            'ok',
+          );
+        } catch (err) {
+          state.parsed = null;
+          state.generated = [];
+          $('generate').disabled = true;
+          renderSummary();
+          renderResults();
+          setStatus(err.message, 'error');
+        }
+      }
+      function renderSummary() {
+        const box = $('filterSummary');
+        if (!state.parsed) {
+          box.className = 'summary-card empty';
+          box.textContent = 'Paste and analyze a Sales Navigator URL.';
+          return;
+        }
+        box.className = 'summary-card';
+        let html = '';
+        for (const f of state.parsed.retained) {
+          const texts = extractTexts(f.clause),
+            range = extractRange(f.clause);
+          let value = range || texts.join(', ') || 'Detected';
+          html += `<div class="summary-row"><strong>${escapeHtml(friendlyType(f.type))}</strong><div>${texts.length ? `<div class="chips">${texts.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</div>` : escapeHtml(value)}</div></div>`;
+        }
+        if (!state.parsed.retained.length)
+          html +=
+            '<div class="summary-row"><strong>Base filters</strong><div>None detected</div></div>';
+        if (state.parsed.replaced.length) {
+          const names = [
+            ...new Set(state.parsed.replaced.map((x) => friendlyType(x.type))),
+          ];
+          html += `<div class="summary-row"><strong>Will replace</strong><div class="chips">${names.map((n) => `<span class="chip replaced">${escapeHtml(n)}</span>`).join('')}</div></div>`;
+        }
+        box.innerHTML = html;
+      }
+      function filterClause(type, id, text) {
+        return `(type:${type},values:List((id:${id},text:${text},selectionType:INCLUDED)))`;
+      }
+      function buildUrl(headcount, follower) {
+        const p = state.parsed;
+        const clauses = [
+          ...p.retained.map((x) => x.clause),
+          filterClause('COMPANY_HEADCOUNT', headcount.id, headcount.text),
+          filterClause('NUM_OF_FOLLOWERS', follower.id, follower.text),
+        ];
+        const newQuery = p.before + clauses.join(',') + p.after;
+        const out = new URL(p.url.toString());
+        out.searchParams.set('query', newQuery);
+        return out.toString();
+      }
+      function generate() {
+        if (!state.parsed) {
+          setStatus('Analyze a valid base URL first.', 'error');
+          return;
+        }
+        if (!state.headcounts.length || !state.followers.length) {
+          setStatus(
+            'Select at least one headcount and follower bucket.',
+            'error',
+          );
+          return;
+        }
+        state.generated = [];
+        for (const h of state.headcounts)
+          for (const f of state.followers)
+            state.generated.push({
+              headcount: h.text,
+              follower: f.text,
+              url: buildUrl(h, f),
+            });
+        renderResults();
+        setStatus(`${state.generated.length} batch links generated.`, 'ok');
+      }
+      function renderChecks(containerId, presets, key) {
+        const c = $(containerId);
+        c.innerHTML = presets
+          .map(
+            (p) =>
+              `<label class="check"><input type="checkbox" data-id="${p.id}" ${state[key].some((x) => x.id === p.id) ? 'checked' : ''}><span>${escapeHtml(p.text)}</span></label>`,
+          )
+          .join('');
+        c.querySelectorAll('input').forEach((input) =>
+          input.addEventListener('change', () => {
+            const preset = presets.find((x) => x.id === input.dataset.id);
+            if (input.checked) {
+              if (!state[key].some((x) => x.id === preset.id))
+                state[key].push(preset);
+            } else state[key] = state[key].filter((x) => x.id !== preset.id);
+            state[key].sort(
+              (a, b) =>
+                presets.findIndex((x) => x.id === a.id) -
+                presets.findIndex((x) => x.id === b.id),
+            );
+            updateCounts();
+          }),
+        );
+      }
+      function updateCounts() {
+        $('headcountCount').textContent = state.headcounts.length;
+        $('followerCount').textContent = state.followers.length;
+        $('totalUrls').textContent = state.generated.length;
+      }
+      function renderResults() {
+        updateCounts();
+        const res = $('results');
+        const has = state.generated.length > 0;
+        $('copyAll').disabled = !has;
+        $('downloadCsv').disabled = !has;
+        $('resultHelp').textContent = has
+          ? `${state.generated.length} URLs generated and grouped by company headcount.`
+          : state.parsed
+            ? 'Ready to generate combinations.'
+            : 'Analyze a base URL to begin.';
+        if (!has) {
+          res.innerHTML =
+            '<div class="empty-results">Your batch links will appear here.</div>';
+          return;
+        }
+        const grouped = {};
+        for (const r of state.generated) (grouped[r.headcount] ??= []).push(r);
+        res.innerHTML = Object.entries(grouped)
+          .map(
+            ([head, rows]) =>
+              `<div class="group"><div class="group-head"><h3>Company headcount: ${escapeHtml(head)}</h3><span class="hint">${rows.length} links</span></div>${rows.map((r) => `<div class="link-row"><span class="pill">${escapeHtml(r.follower)} followers</span><div class="urlbox" title="${escapeHtml(r.url)}">${escapeHtml(r.url)}</div><div class="actions"><button class="secondary copy-one" data-url="${escapeHtml(r.url)}">Copy</button><button class="ghost open-one" data-url="${escapeHtml(r.url)}">Open</button></div></div>`).join('')}</div>`,
+          )
+          .join('');
+        res
+          .querySelectorAll('.copy-one')
+          .forEach((b) =>
+            b.addEventListener('click', () => copyText(b.dataset.url, b)),
+          );
+        res
+          .querySelectorAll('.open-one')
+          .forEach((b) =>
+            b.addEventListener('click', () =>
+              window.open(b.dataset.url, '_blank', 'noopener'),
+            ),
+          );
+      }
+      function setCopied(button, label = 'Copied!') {
+        const original = button.dataset.original || button.textContent;
+        button.dataset.original = original;
+        button.textContent = label;
+        button.classList.add('copied');
+        button.disabled = true;
+        clearTimeout(button._timer);
+        button._timer = setTimeout(() => {
+          button.textContent = original;
+          button.classList.remove('copied');
+          button.disabled = false;
+        }, 5000);
+      }
+      async function copyText(text, button) {
+        try {
+          if (navigator.clipboard && window.isSecureContext)
+            await navigator.clipboard.writeText(text);
+          else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            if (!document.execCommand('copy')) throw new Error();
+            ta.remove();
+          }
+          setCopied(button);
+          setStatus('Copied to clipboard.', 'ok');
+        } catch {
+          setStatus('Copy failed. Please copy the URL manually.', 'error');
+        }
+      }
+      function csvEscape(v) {
+        return `"${String(v).replaceAll('"', '""')}"`;
+      }
+      function downloadCsv() {
+        const rows = [
+          ['Headcount', 'Followers', 'URL'],
+          ...state.generated.map((r) => [r.headcount, r.follower, r.url]),
+        ];
+        const csv = rows.map((r) => r.map(csvEscape).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sales-nav-batch-urls.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      function clearAll() {
+        $('baseUrl').value = '';
+        state.parsed = null;
+        state.generated = [];
+        renderSummary();
+        renderResults();
+        $('generate').disabled = true;
+        setStatus('');
+      }
+      async function pasteClipboard() {
+        try {
+          $('baseUrl').value = await navigator.clipboard.readText();
+          analyze();
+        } catch {
+          setStatus(
+            'Clipboard access was blocked. Paste the URL manually.',
+            'error',
+          );
+        }
+      }
+      const example =
+        'https://www.linkedin.com/sales/search/company?query=(filters%3AList((type%3AINDUSTRY%2Cvalues%3AList((id%3A80%2Ctext%3AAdvertising%2520Services%2CselectionType%3AINCLUDED)%2C(id%3A1862%2Ctext%3AMarketing%2520Services%2CselectionType%3AINCLUDED)))%2C(type%3AANNUAL_REVENUE%2CrangeValue%3A(min%3A0.5%2Cmax%3A1001)%2CselectedSubFilter%3AUSD)%2C(type%3AREGION%2Cvalues%3AList((id%3A105080838%2Ctext%3ANew%2520York%252C%2520United%2520States%2CselectionType%3AINCLUDED)))%2C(type%3ACOMPANY_HEADCOUNT%2Cvalues%3AList((id%3AB%2Ctext%3A1-10%2CselectionType%3AINCLUDED)))%2C(type%3ANUM_OF_FOLLOWERS%2Cvalues%3AList((id%3ANFR5%2Ctext%3A5001%252B%2CselectionType%3AINCLUDED)))))';
+      $('analyze').addEventListener('click', analyze);
+      $('generate').addEventListener('click', generate);
+      $('clear').addEventListener('click', clearAll);
+      $('pasteClipboard').addEventListener('click', pasteClipboard);
+      $('loadExample').addEventListener('click', () => {
+        $('baseUrl').value = example;
+        analyze();
+        generate();
+      });
+      $('copyAll').addEventListener('click', (e) =>
+        copyText(
+          state.generated
+            .map((r) => `${r.headcount} | ${r.follower} | ${r.url}`)
+            .join('\n'),
+          e.currentTarget,
+        ),
+      );
+      $('downloadCsv').addEventListener('click', downloadCsv);
+      $('baseUrl').addEventListener('input', () => {
+        if (state.parsed) {
+          state.parsed = null;
+          state.generated = [];
+          $('generate').disabled = true;
+          renderSummary();
+          renderResults();
+          setStatus('URL changed. Analyze it again.', 'warn');
+        }
+      });
+      renderChecks('headcountList', headcountPresets, 'headcounts');
+      renderChecks('followerList', followerPresets, 'followers');
+      updateCounts();
+    </script>
+  </body>
+</html>
